@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Edremit Gulf • Explore the evidence</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;color:#112e34;background:#f8f7f1;font:16px/1.5 system-ui,sans-serif;max-width:1500px;padding:0 4vw}
+header,.between,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid #b4c5bd;text-transform:uppercase;font-size:13px;letter-spacing:.1em;font-weight:bold;color:#07665a}
+h1,h2,p{margin:0}
+h1{font:clamp(31px,3.8vw,58px)/1.1 Georgia,serif;margin:24px 0 9px}
+h2{font:29px Georgia,serif}
+p{margin:6px 0 13px}
+a{color:#006457}
+small,.hint,footer{color:#476060;font-size:14px}
+main{display:grid;grid-template-columns:27% 1fr;gap:3%;margin:26px 0}
+aside,section,article{min-width:0}
+#map{position:relative}
+img{display:block;width:100%}
+#pin{display:block;position:absolute;width:16px;height:16px;background:#ffcf6e;outline:2px solid #112e34;border:2px solid white;transform:translate(-50%,-50%);border-radius:50%}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0 20px}
+button,select{font:inherit;color:inherit;background:transparent;cursor:pointer;padding:8px 4px;border:1px solid #98b4ae;border-radius:5px}
+button:hover{background:#e5ede6}
+button[aria-pressed=true]{background:#14323b;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ba5900}
+label{font-weight:600;display:block;font-size:14px}
+select{display:block;margin:5px 0 12px;width:100%;font-weight:400;padding:6px}
+output{display:block;background:#e2efe8;color:#00584d;border-left:4px solid #007666;padding:12px;font-size:15px}
+.pair{position:relative;overflow:hidden;aspect-ratio:2/1;background:#102932;border-radius:5px;margin:12px 0}
+.photo{width:100%;height:100%;position:absolute;background-size:400% 900%;background-image:url(data:image/png;base64,@panels.png@);image-rendering:pixelated}
+.frame{width:9.09091%;aspect-ratio:1;position:absolute;left:45.4545%;top:40.909%;outline:2px solid #ffd15f;box-shadow:0 0 0 4px #102932}
+#boundary{position:absolute;top:0;bottom:0;border-left:2px solid white;box-shadow:0 0 3px #112e34}
+#boundary span{display:block;position:absolute;top:20%;transform:translate(-50%,-50%);background:white;border-radius:50%;width:30px;line-height:30px;text-align:center;font-size:18px}
+#drag{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.pair:focus-within{outline:3px solid #aa4e00}
+.tag{position:absolute;top:10px;background:#102932;color:white;padding:2px 9px;border-radius:4px}
+.second{right:10px}.first{left:10px}
+.double{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+table{width:100%;font-size:14px;border-collapse:collapse;margin:9px 0}
+td,th{padding:7px 0;border-bottom:1px solid #cad6d0;text-align:right;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left}
+svg{display:block;width:100%}
+.strong{color:#006658;font-weight:bold}.rust{color:#9e431f;font-weight:bold}
+footer{border-top:1px solid #b4c5bd;padding:14px 0 25px}
+details{margin:20px 0}summary{cursor:pointer;font-weight:bold}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:18px}#map{max-width:300px;margin:auto}nav{grid-template-columns:repeat(9,1fr)}.selectors{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+@media(max-width:600px){.double{grid-template-columns:1fr}.pair{aspect-ratio:1/1}.frame{top:45.4545%}nav{grid-template-columns:repeat(5,1fr)}.selectors{display:block}header{gap:5px}body{font-size:15px}.between{gap:6px}}
+@media(min-width:601px){.photo{height:200%;top:-50%}}
+</style>
+</head>
+<body>
+<header><span>Edremit Gulf &nbsp; / &nbsp; Türkiye</span><span>2018 – 2026 &nbsp; • &nbsp; Exploratory study</span></header>
+<h1>Which signals survive a stricter test?</h1>
+<p>Move the divider across a real Sentinel-2 image pair. Change the criteria to see how many of 45,524 cells remain.</p>
+<main>
+<aside>
+<div id="map"><img src="data:image/jpeg;base64,@overview.jpg@" alt="The northern Edremit coast in August 2026 with selected site"><i id="pin"></i></div>
+<small>North up · 19.74 km across · August 2026</small>
+<nav aria-label="Site selection"></nav>
+<div class="selectors">
+<label>Optical change in all three comparisons
+<select id="optical"><option value="0">NDVI ≤ −0.10 · NDBI ≥ +0.05</option><option value="1" selected>NDVI ≤ −0.15 · NDBI ≥ +0.10</option><option value="2">NDVI ≤ −0.20 · NDBI ≥ +0.15</option></select></label>
+<label>Minimum VV change on both tracks
+<select id="radar"><option>2</option><option selected>3</option><option>4</option></select></label>
+</div>
+<output id="hits" aria-live="polite"></output>
+<p class="hint">01–05 are the original seven candidates. K1 and K2 are contrasts. The list stays fixed as the thresholds change.</p>
+<button id="reset">Restore original criteria</button>
+</aside>
+<section>
+<div class="between"><h2 id="title"></h2><span class="hint" id="xy"></span></div>
+<div class="pair"><div class="photo" id="right"></div><div class="photo" id="left"></div><div class="frame"></div><div id="boundary"><span>↔</span></div><b class="tag first" id="first"></b><b class="tag second" id="second"></b><input type="range" id="drag" aria-label="Reveal the earlier image" min="0" max="100" value="40"></div>
+<div class="between"><small>August · 660 m across · centre box 60 m · north up</small>
+<label>Image pair <select id="dates"><option>2018 / 2026</option><option>2018 / 2021</option><option>2021 / 2024</option><option>2024 / 2026</option></select></label></div>
+<div class="double">
+<article><b>August radar change vs 2018 · dB</b><svg role="img" aria-label="Annual radar observations" id="plot" viewBox="0 0 400 190"></svg><small><span class="strong">● Descending 36</span> &nbsp; <span class="rust">■ Ascending 131</span></small>
+<details><summary>Read the annual values</summary><table><thead><tr><th>August</th><th>D36 · dB</th><th>A131 · dB</th></tr></thead><tbody id="annual"></tbody></table></details></article>
+<article><b>Optical change · 2026 minus 2018</b>
+<table><thead><tr><th>Instrument</th><th>ΔNDVI</th><th>ΔNDBI</th></tr></thead><tbody id="optics"></tbody></table>
+<p id="stress" class="hint"></p>
+</article></div>
+<p id="note"></p>
+</section></main>
+<details><summary>Methods, provenance and limitations</summary>
+<p>Grid centres use WGS 84 / UTM 35N, EPSG:32635. Sentinel-2 red and near infrared are first averaged to the native 20 m SWIR grid. The 60 m analysis requires full valid optical coverage with area-weighted Landsat 8 pixels. The 2021 and 2024 natural-colour composites were added for viewing after the selection. Black pixels can indicate missing data.</p>
+<p>The radar comparison uses VV intensity, averaged in linear power before conversion to dB. Each orbit needs four of five paired dates above or equal to +1 dB, in addition to the selected median threshold. Sites 02, 03 and 04b also pass the original 3 dB follow-up checks using extra years and 10 m window shifts. The follow-up readouts stay fixed when the exploratory controls change.</p>
+<p>Soil moisture, crops, surface roughness, view direction and instrument changes affect these measurements. No independent high-resolution reference pair was verified for the endpoints. There is no building count, accuracy score or constructed-area estimate.</p>
+</details>
+<footer><span>Contains modified Copernicus Sentinel data 2018–2026 · Landsat imagery courtesy of USGS.</span>
+<span><a href="https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc">Sentinel-1 RTC · Catalyst / Microsoft</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></footer>
+<noscript>Enable JavaScript to explore this local file.</noscript>
+<script>
+"use strict";
+const data=@DATA@, $=id=>document.getElementById(id), years=[2018,2021,2024,2026];
+let index=4;
+const names=["Later rise","Two tracks rise","Unequal returns","West neighbour","Five sustained summers","South neighbour","Near the cutoff","Optical match only","Spring reversal"];
+const fmt=(v,n=2)=> (v>0?"+":"")+v.toFixed(n).replace("-","−");
+function swipe(){
+ const v=+$("drag").value;
+ $("left").style.clipPath="inset(0 "+(100-v)+"% 0 0)";
+ $("boundary").style.left=v+"%";
+ $("first").hidden=v<16;$("second").hidden=v>84;
+}
+function photos(){
+ const pair=$("dates").value.split(" / ");
+ ["left","right"].forEach((id,i)=>{
+   $(id).style.backgroundPosition=(years.indexOf(+pair[i])*100/3)+"% "+(index*100/8)+"%";
+   $(i?"second":"first").textContent=pair[i];
+ });
+ swipe();
+}
+function rule(){
+ const r=data.rules[+$("optical").value*3+(+$("radar").value-2)], x=data.points[index].values;
+ const ok=[0,2,4].every(k=>x[k]<=r.ndvi_max && x[k+1]>=r.ndbi_min) && Math.min(x[6],x[8])>=r.db && Math.min(x[7],x[9])>=4;
+ $("hits").textContent=r.count+" cells in "+r.groups+" groups. Site "+data.points[index].site+(ok?" passes.":" falls outside.");
+}
+function show(k){
+ index=k; const p=data.points[k];
+ document.querySelectorAll("nav button").forEach((b,i)=>b.setAttribute("aria-pressed",i===k));
+ $("title").textContent=p.site+" / "+names[k];
+ $("xy").textContent="E "+p.east+"   N "+p.north+" m · UTM 35N";
+ $("pin").style.left=(p.col+.5)/329*100+"%"; $("pin").style.top=(p.row+.5)/166*100+"%";
+ $("optics").innerHTML=["S2 · August","L8 · August","L8 · Spring"].map((t,i)=>"<tr><td>"+t+"</td><td>"+fmt(p.values[2*i],3)+"</td><td>"+fmt(p.values[2*i+1],3)+"</td></tr>").join("");
+ $("stress").textContent="Original 3 dB checks · Median retained in "+p.omit_25+"/25 date omissions. Window shifts passed in "+p.both_9+"/9 positions for both years together and "+p.late_9+"/9 for 2026 alone.";
+ $("note").textContent=p.priority?"This site passed both follow-up checks. A dated independent image is still needed to identify the surface.":p.selected?"At least one follow-up check changed the decision. Inspect the differences between tracks.":"A contrast selected to illustrate how seasons or instruments can disagree.";
+ const x=j=>36+43*j, y=v=>142-8*v;
+ let s="";
+ for(const v of [0,3,9,15]) s+='<path stroke="#9eb5af" d="M36 '+y(v)+' H380"/><text x="9" y="'+(y(v)+4)+'" font-size="12">'+v+'</text>';
+ for(let j=0;j<9;j+=2)s+='<text font-size="12" text-anchor="middle" x="'+x(j)+'" y="184">'+(2018+j)+'</text>';
+ [0,1].forEach(t=>{
+  const c=t?"#9e431f":"#00665c", line=p.series.slice(t*9,t*9+9).map(r=>r.vs_2018_db);
+  s+='<polyline fill="none" stroke-width="2.7" stroke="'+c+'" stroke-dasharray="'+(t?"6 3":"none")+'" points="'+line.map((v,j)=>x(j)+","+y(v)).join(" ")+'"/>';
+  line.forEach((v,j)=>s+=(t?'<rect width="7" height="7" x="'+(x(j)-3.5)+'" y="'+(y(v)-3.5)+'"':'<circle r="4" cx="'+x(j)+'" cy="'+y(v)+'"')+' fill="'+c+'"/>');
+ });
+ $("plot").innerHTML=s;
+ $("annual").innerHTML=p.series.slice(0,9).map((r,j)=>"<tr><td>"+r.year+"</td><td>"+fmt(r.vs_2018_db)+"</td><td>"+fmt(p.series[j+9].vs_2018_db)+"</td></tr>").join("");
+ photos();rule();
+}
+data.points.forEach((p,k)=>{const b=document.createElement("button");b.textContent=p.site;b.onclick=()=>show(k);document.querySelector("nav").append(b)});
+$("reset").onclick=()=>{$("optical").value="1";$("radar").value="3";rule()};
+$("drag").oninput=swipe;$("dates").onchange=photos;$("optical").onchange=rule;$("radar").onchange=rule;show(4);
+</script></html>

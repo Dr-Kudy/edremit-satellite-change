@@ -1,0 +1,22 @@
+# Local computation and third-party material
+/build/
+/cache/
+/private/
+/inputs/
+/outputs/
+*.tif
+*.tiff
+*.npy
+*.npz
+*.gpkg
+*.zip
+*.log
+.env*
+*.pem
+*.key
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+.ipynb_checkpoints/

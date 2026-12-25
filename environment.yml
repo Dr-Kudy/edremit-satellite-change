@@ -1,0 +1,10 @@
+name: edremit
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.13.5
+  - numpy=2.2.4
+  - gdal=3.10.3
+  - pillow=11.1.0
+  - matplotlib-base=3.10.1

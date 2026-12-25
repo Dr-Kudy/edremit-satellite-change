@@ -1,0 +1,3 @@
+# No dependencies outside Python 3.11+ for the offline analysis or tests.
+# For optional source and figure regeneration use the pinned Debian environment.
+# See docs/REBUILD.md and environment.yml.

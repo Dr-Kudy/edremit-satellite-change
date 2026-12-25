@@ -1,0 +1,17 @@
+name: Offline audit
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  measurements:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check measurements without downloading data or dependencies
+        run: |
+          python3 --version
+          python3 -m unittest discover -s tests -v
+          python3 -m edremit

@@ -1,0 +1,52 @@
+{
+  "common": 45524,
+  "both_august": 1387,
+  "also_spring": 449,
+  "spring_reversal": 135,
+  "radar_both": 291,
+  "selected": 7,
+  "group_sizes": [
+    1,
+    1,
+    1,
+    3,
+    1
+  ],
+  "radiometry": {
+    "checked": 26542006,
+    "dn_mismatch": 118336,
+    "land_mismatch": 1053,
+    "over_003": 51260,
+    "affected_cells": 159,
+    "strict_support": 45465,
+    "strict_both": 1383,
+    "strict_repeat": 449,
+    "strict_selected": 7,
+    "different_candidates": 0
+  },
+  "extra_years": [
+    "01",
+    "02",
+    "03",
+    "04b"
+  ],
+  "priority": [
+    "02",
+    "03",
+    "04b"
+  ],
+  "landsat_ndvi": {
+    "spring": {
+      "mean": 0.022377,
+      "early": 0.003976,
+      "late": 0.040777,
+      "midpoint": 0.031351
+    },
+    "aug": {
+      "mean": -0.022278,
+      "early": -0.023991,
+      "late": -0.020564,
+      "midpoint": -0.018961
+    }
+  }
+}
